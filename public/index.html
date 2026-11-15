@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#245641"><title>京途 · 周边探头</title><link rel="stylesheet" href="./style.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#087f8c"><title>京途 · 周边探头</title><link rel="stylesheet" href="./style.css"></head>
 <body>
 <main class="map-shell" aria-label="周边探头地图">
   <div id="map" aria-label="高德地图"></div>
   <header class="map-header">
-    <div class="brand"><span class="brand-icon">京</span><strong>京途</strong></div>
+    <div class="brand"><span class="brand-icon">京</span><div class="brand-copy"><strong>京途</strong><span>北京出行地图</span></div></div>
     <nav aria-label="地图面板">
-      <button id="toggle-route" class="button" aria-expanded="false" aria-controls="route-panel">路线</button>
-      <button id="toggle-list" class="button" aria-expanded="false" aria-controls="camera-panel">附近 <span id="count">—</span></button>
-      <button id="toggle-settings" class="button" aria-expanded="false" aria-controls="settings-panel">设置</button>
+      <button id="toggle-route" class="button" aria-expanded="false" aria-controls="route-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v7a4 4 0 0 0 4 4h6M18 17V10a4 4 0 0 0-4-4h-3"/></svg><span>路线</span></button>
+      <button id="toggle-list" class="button" aria-expanded="false" aria-controls="camera-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>附近 <span id="count">—</span></span></button>
+      <button id="toggle-settings" class="button" aria-expanded="false" aria-controls="settings-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="white"/><circle cx="16" cy="17" r="3" fill="white"/></svg><span>设置</span></button>
     </nav>
   </header>
   <section id="camera-panel" class="panel camera-panel" aria-labelledby="camera-heading" hidden>
@@ -17,37 +17,37 @@
     <div id="list" class="list"><p class="empty">正在获取探头数据…</p></div>
   </section>
   <section id="route-panel" class="panel" aria-labelledby="route-heading" hidden>
-    <div class="panel-heading"><h2 id="route-heading">避让路线规划</h2><button id="close-route" class="icon-button" aria-label="收起路线规划">×</button></div>
+    <div class="panel-heading"><div><h2 id="route-heading">规划出行路线</h2><small>按当前进京证与时段避让</small></div><button id="close-route" class="icon-button" aria-label="收起路线规划">×</button></div>
     <div class="settings-body route-body">
-      <label for="route-origin">起点 A</label>
-      <input id="route-origin" placeholder="搜索地点名称或输入经度,纬度" aria-describedby="route-origin-search-status" autocomplete="off">
+      <label for="route-origin"><span class="endpoint-badge origin">A</span>从哪里出发</label>
+      <input id="route-origin" placeholder="搜索地点，或输入经度、纬度" aria-describedby="route-origin-search-status" autocomplete="off">
       <small id="route-origin-search-status" class="place-status" role="status" aria-live="polite"></small>
       <div id="route-origin-results" class="place-results" aria-label="地点搜索结果" hidden></div>
       <div class="control-row"><button id="route-location-origin" class="button">当前位置</button><button id="route-current" class="button">使用查询中心</button><button id="route-pick-origin" class="button">地图选起点</button></div>
-      <label for="route-destination">终点 B</label>
-      <input id="route-destination" placeholder="搜索地点名称或输入经度,纬度" aria-describedby="route-destination-search-status" autocomplete="off">
+      <label for="route-destination"><span class="endpoint-badge destination">B</span>想去哪里</label>
+      <input id="route-destination" placeholder="搜索地点，或输入经度、纬度" aria-describedby="route-destination-search-status" autocomplete="off">
       <small id="route-destination-search-status" class="place-status" role="status" aria-live="polite"></small>
       <div id="route-destination-results" class="place-results" aria-label="地点搜索结果" hidden></div>
       <div class="control-row"><button id="route-location-destination" class="button">当前位置</button><button id="route-pick-destination" class="button">地图选终点</button></div>
-      <p>按当前进京证与高峰时段，检查全部已加载受限原始点位周围 40 米（已排除不再拍及当前条件下可通行的探头），发现沿线点位后批量累积避让。每次最多请求 5 次；相同规划请求缓存 60 秒，规划中禁止重复提交。</p>
       <p id="route-limits">避让区域上限等待配置加载。</p>
       <div class="control-row"><button id="route-start" class="button primary">规划路线</button><button id="route-clear" class="button">清除路线</button></div>
       <p id="route-status" role="status" aria-live="polite">请先选择起点和终点。</p>
       <button id="route-continue" class="button full-width" hidden>继续尝试（最多再请求 5 次）</button>
-      <p>仅提供路线预览，不会随移动自动重算。来源坐标、车道及高架层级尚未核验；未发现已知点位不代表实际没有摄像头，也不代表道路允许通行。地点搜索关键词会发送给高德；起终点和避让区域会经本站发送给高德，本站仅短时内存缓存。</p>
+      <details class="route-notes"><summary>规划说明与数据使用</summary>      <p>按当前进京证与高峰时段，检查全部已加载受限原始点位周围 40 米（已排除不再拍及当前条件下可通行的探头），发现沿线点位后批量累积避让。每次最多请求 5 次；相同规划请求缓存 60 秒，规划中禁止重复提交。</p>
+      <p>仅提供路线预览，不会随移动自动重算。来源坐标、车道及高架层级尚未核验；未发现已知点位不代表实际没有摄像头，也不代表道路允许通行。地点搜索关键词会发送给高德；起终点和避让区域会经本站发送给高德，本站仅短时内存缓存。</p></details>
     </div>
   </section>
   <section id="settings-panel" class="panel settings-panel" aria-labelledby="settings-heading" hidden>
-    <div class="panel-heading"><h2 id="settings-heading">地图设置</h2><button id="close-settings" class="icon-button" aria-label="收起设置">×</button></div>
+    <div class="panel-heading"><div><h2 id="settings-heading">出行设置</h2><small>先设置证件，再查看通行状态</small></div><button id="close-settings" class="icon-button" aria-label="收起设置">×</button></div>
     <div class="settings-body">
       <label for="permit-status">当前进京证状态</label>
       <select id="permit-status"><option value="none" selected>未办理 / 已过期</option><option value="outer">已办理六环外进京证（有效期内）</option><option value="inner">已办理六环内进京证（有效期内）</option></select>
       <label for="peak-status">当前是否为受限高峰时段</label>
       <select id="peak-status"><option value="auto" selected>按当前时间判断（北京时间）</option><option value="yes">手动：当前为高峰期</option><option value="no">手动：当前为非高峰期</option></select>
       <p id="peak-clock" role="status" aria-live="polite"></p>
-      <p>自动模式按周一至周五 7:00–9:00、17:00–20:00 判断，不含节假日和调休校正；可手动切换。跨时段自动更新，旧路线失效后需重新规划。</p>
+      <details class="permit-notes"><summary>通行判断说明</summary><p>自动模式按周一至周五 7:00–9:00、17:00–20:00 判断，不含节假日和调休校正；可手动切换。跨时段自动更新，旧路线失效后需重新规划。</p>
       <p>按所选证件与时段判断各点位；绿色外圈表示当前条件下可通行，点位底色仍表示进京证类别。路线只避让不可通行或需确认的点位。切换状态后需重新规划。</p>
-      <p>请按实际经过时间选择时段；此判断基于源站分类，不包含尾号、车型、临时管制等其他限制。</p>
+      <p>请按实际经过时间选择时段；此判断基于源站分类，不包含尾号、车型、临时管制等其他限制。</p></details>
       <label for="radius">附近范围</label>
       <div class="control-row"><select id="radius"><option value="1">1 公里</option><option value="3" selected>3 公里</option><option value="5">5 公里</option><option value="10">10 公里</option></select><button id="refresh" class="button">刷新数据</button></div>
       <button id="select" class="button full-width">在地图上选择查询中心</button>
@@ -62,8 +62,8 @@
       <details><summary>地图密钥</summary><p id="credential-status">手动输入的安全密钥只保留在当前标签页的会话存储中，刷新后自动使用。</p><button id="clear-security" class="button full-width">清除密钥并重新输入</button></details>
     </div>
   </section>
-  <div class="map-tools"><button id="locate" class="tool" title="重新定位" aria-label="重新定位">⌖</button><button id="recenter" class="tool" title="回到当前位置" aria-label="回到当前位置">↗</button></div>
-  <div id="junction-legend" class="junction-map-legend" hidden><i></i><span>紫色路口 · 亮点为探头所在侧<br>上北下南 · 空心为暂无匹配记录</span></div>
+  <div class="map-tools" role="group" aria-label="地图操作"><div class="tool-group zoom-tools"><button id="zoom-in" class="tool" title="放大地图" aria-label="放大地图" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoom-out" class="tool" title="缩小地图" aria-label="缩小地图" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div><div class="tool-group location-tools"><button id="locate" class="tool" title="重新定位" aria-label="重新定位"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button><button id="recenter" class="tool" title="回到当前位置" aria-label="回到当前位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 3-7 18-3-8-8-3 18-7Z"/></svg></button></div></div>
+  <div id="junction-legend" class="junction-map-legend" hidden><i></i><span>路口已合并 · 放大查看探头</span></div>
   <button id="route-result" class="route-result" aria-live="polite" aria-controls="route-panel" hidden></button>
   <div id="map-instruction" class="map-instruction" hidden><span id="instruction-text">点击地图选择查询中心</span> <button id="cancel-select">取消</button></div>
   <div class="map-status" role="status"><span class="live-dot"></span><span id="location-status">正在加载地图…</span><span id="data-indicator" hidden>数据异常 · 在设置中查看</span></div>

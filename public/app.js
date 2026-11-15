@@ -265,6 +265,19 @@ function saveCode(key, code) {
   try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({key, code})); }
   catch { storageUnavailable(); }
 }
+const MAP_ZOOM_RANGE = [3,20];
+function syncZoomControls() {
+  const zoom=map?.getZoom();
+  const range=map?.getZooms?.() || MAP_ZOOM_RANGE;
+  $('zoom-in').disabled=!Number.isFinite(zoom) || zoom>=range[1];
+  $('zoom-out').disabled=!Number.isFinite(zoom) || zoom<=range[0];
+}
+function changeMapZoom(delta) {
+  if(!map || !Number.isFinite(map.getZoom())) return;
+  const range=map.getZooms?.() || MAP_ZOOM_RANGE;
+  map.setZoom(Math.min(range[1],Math.max(range[0],map.getZoom()+delta)));
+  syncZoomControls();
+}
 function setPanel(name, open) {
   for (const panel of ['list', 'settings', 'route']) {
     const show = panel === name && open;
@@ -522,8 +535,9 @@ async function loadMap(securityCode = '') {
     for(const which of ['origin','destination']) cancelPlaceSearch(which);
     if(map) {clearRoute();for(const which of ['origin','destination']) removeRoutePointMarker(which);cameraMarkers.forEach(m=>m.setMap(null)); cameraMarkers=[]; junctionMarkers.forEach(m=>m.setMap(null)); junctionMarkers=[]; map.destroy(); centerMarker=null; accuracyCircle=null;}
     geocoder = new AMap.Geocoder({radius:300, extensions:'all'});
-    map=new AMap.Map('map',{zoom:10,center:[116.397428,39.90923],viewMode:'2D',rotation:0,rotationEnable:false,pitchEnable:false});
-    map.on('zoomend',renderMapMarkers);
+    map=new AMap.Map('map',{zoom:10,zooms:MAP_ZOOM_RANGE,center:[116.397428,39.90923],viewMode:'2D',rotation:0,rotationEnable:false,pitchEnable:false});
+    map.on('zoomend',()=>{renderMapMarkers();syncZoomControls();});
+    syncZoomControls();
     map.on('click',e=>{
       if(routePick) {
         setRoutePoint(routePick,{lng:e.lnglat.lng,lat:e.lnglat.lat});
@@ -588,6 +602,8 @@ for(const id of ['permit-status','peak-status']) $(id).addEventListener('change'
 updatePeakClock();
 setInterval(updatePeakClock,15000);
 $('refresh').addEventListener('click',()=>loadData(true));
+$('zoom-in').addEventListener('click',()=>changeMapZoom(1));
+$('zoom-out').addEventListener('click',()=>changeMapZoom(-1));
 $('locate').addEventListener('click',locate);
 $('recenter').addEventListener('click',locate);
 $('select').addEventListener('click',()=>{ if(!map) return; routePick=''; setPanel('',false); choosing=true; $('instruction-text').textContent='点击地图选择查询中心'; $('map-instruction').hidden=false; });

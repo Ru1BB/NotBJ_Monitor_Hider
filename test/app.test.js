@@ -93,7 +93,7 @@ function page({store = new Map(), blocked = false, proxy = false, sdkFailure = f
   const apiRequests = [], markers = [], watches = [], cleared = [], documentEvents = {}, windowEvents = {}, intervals = [];
   const geolocation = {watchPosition(success,error,options){watches.push({success,error,options});return watches.length;},clearWatch(id){cleared.push(id);}};
   const amap = {
-    Map: class { constructor(_id,options){maps++;this.events={};this.zoom=options.zoom;} on(name,cb){this.events[name]=cb;} destroy(){} remove(){} panTo(){} setFitView(overlays){this.fitOverlays=overlays;} setZoomAndCenter(zoom){this.zoom=zoom;} getZoom(){return this.zoom;} },
+    Map: class { constructor(_id,options){maps++;this.events={};this.zoom=options.zoom;} on(name,cb){this.events[name]=cb;} destroy(){} remove(){} panTo(){} setFitView(overlays){this.fitOverlays=overlays;} setZoomAndCenter(zoom){this.zoom=zoom;} getZoom(){return this.zoom;} getZooms(){return [3,20];} setZoom(zoom){this.zoom=zoom;this.events.zoomend?.();} },
     Geocoder: class { getAddress(_position, cb) {requests++; cb('complete',{regeocode:{roads:[{name:'北四环辅路',distance:10}],crosses:[]}});} },
     Marker: class {constructor(options){this.options=options; markers.push(this);} setMap(map){this.removed=!map;}}, Polyline:class {setMap(){}}, Circle: class {}, Pixel: class {},
   };
@@ -587,4 +587,28 @@ test('自动跨高峰边界期间的旧规划响应不得画出路线',async()=>
   assert.equal(vm.runInContext('routeOverlays.length',p.context),0);
   assert.match(p.elements.get('route-status').textContent,/通行条件已改变/);
   assert.equal(p.elements.get('permit-status').disabled,false);
+});
+
+
+test('地图放大缩小按钮安全处理未加载、连续点击、上下限及手势缩放',async()=>{
+  const p=page({proxy:true});
+  p.elements.get('zoom-in').events.click(); // No map yet: harmless.
+  assert.match(html, /id="zoom-in"[^>]*disabled/);
+  assert.match(html, /id="zoom-out"[^>]*disabled/);
+  await p.client.loadMap();
+  assert.equal(p.elements.get('zoom-in').disabled,false);
+  assert.equal(p.elements.get('zoom-out').disabled,false);
+  const start=vm.runInContext('map.getZoom()',p.context);
+  p.elements.get('zoom-in').events.click();assert.equal(vm.runInContext('map.getZoom()',p.context),start+1);
+  p.elements.get('zoom-out').events.click();assert.equal(vm.runInContext('map.getZoom()',p.context),start);
+  for(let i=0;i<30;i++)p.elements.get('zoom-in').events.click();
+  assert.equal(vm.runInContext('map.getZoom()',p.context),20);
+  assert.equal(p.elements.get('zoom-in').disabled,true);
+  assert.equal(p.elements.get('zoom-out').disabled,false);
+  for(let i=0;i<30;i++)p.elements.get('zoom-out').events.click();
+  assert.equal(vm.runInContext('map.getZoom()',p.context),3);
+  assert.equal(p.elements.get('zoom-out').disabled,true);
+  vm.runInContext("map.zoom=16;map.events.zoomend()",p.context);
+  assert.equal(p.elements.get('zoom-out').disabled,false);
+  assert.equal(p.elements.get('zoom-in').disabled,false);
 });
