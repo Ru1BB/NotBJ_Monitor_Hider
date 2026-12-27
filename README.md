@@ -128,3 +128,7 @@ npm test
 基于用户所附技能榜中的 frontend-design 设计原则，采用冷白/墨蓝/青绿、线性SVG操作图标和更清晰的字号间距。桌面为左侧面板、右侧地图工具；700px以下为底部三项导航和可滚动底部面板。路线参数/数据使用说明及通行判断说明收起到details，原有输入、状态ID、证件与时段逻辑保留。控件支持键盘焦点、触屏及减少动态效果偏好；不引入外部字体或UI依赖。
 
 设计参考：https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md 。模拟预览仅使用演示底图和模拟点位，脚本位于忽略的 .deployment 中；本次浏览器视觉验收通道未能启动，不能将代码测试称为实际浏览器/真机布局验收。本次仅本地修改，未推送或部署。
+
+## 许可证
+
+Ru1BB 的原创内容采用 [MITNC-1.1](LICENSE) 源码可用许可证。坐标转换代码的原始声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。地图、探头数据及第三方服务的使用和再分发须遵守各自的条款。
